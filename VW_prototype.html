@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volkswagen Sustainability Dashboard</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Load Chart.js for the line chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    
+    <style>
+        /* Configure Tailwind to use Inter font for a clean, modern look */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Light gray background */
+        }
+
+        /* Custom styles for the dark header gradient */
+        .dashboard-header {
+            background: linear-gradient(90deg, #1e3a8a, #0c1a40); /* Deep blue to dark navy */
+        }
+
+        /* Custom scrollbar for better aesthetics on tables */
+        .supplier-table-container::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .supplier-table-container::-webkit-scrollbar-thumb {
+            background: #9ca3af;
+            border-radius: 4px;
+        }
+
+        .supplier-table-container::-webkit-scrollbar-track {
+            background: #e5e7eb;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header Section -->
+    <header class="dashboard-header text-white p-6 md:p-8 shadow-lg">
+        <div class="max-w-7xl mx-auto flex items-center space-x-4">
+            <!-- VW Logo Placeholder -->
+            <img src="https://placehold.co/40x40/ffffff/1e3a8a?text=VW" 
+                 alt="VW Logo" 
+                 class="w-10 h-10 rounded-full border-2 border-white/50 flex-shrink-0"
+                 onerror="this.onerror=null; this.src='https://placehold.co/40x40/ffffff/1e3a8a?text=VW'">
+
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Volkswagen Sustainability Audit</h1>
+                <p class="text-sm md:text-base opacity-80 mt-1">Steel Procurement & Carbon Management Dashboard</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto p-4 md:p-6 lg:p-8">
+        
+        <!-- Dashboard View (Visible by default) -->
+        <div id="dashboard-view">
+            
+            <!-- Metric Cards (Row 1) -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                
+                <!-- Total Cars Sold -->
+                <div id="card-cars-sold" class="bg-white p-5 rounded-xl shadow-lg hover:shadow-xl transition duration-300 border-t-4 border-blue-600">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm font-medium">Total Cars Sold</p>
+                            <p class="text-4xl font-bold mt-2 text-gray-800" data-value="9300000">0</p>
+                        </div>
+                        <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                            <i data-lucide="car" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2">All time production</p>
+                </div>
+
+                <!-- Total Profit -->
+                <div id="card-profit" class="bg-white p-5 rounded-xl shadow-lg hover:shadow-xl transition duration-300 border-t-4 border-gray-400">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm font-medium">Total Profit</p>
+                            <p class="text-4xl font-bold mt-2 text-gray-800"><span class="text-2xl align-top mr-1">$</span><span data-value="18.5">0.0</span>B</p>
+                        </div>
+                        <div class="p-3 rounded-full bg-gray-100 text-gray-600">
+                            <i data-lucide="dollar-sign" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2">Est. FY 2024</p>
+                </div>
+
+                <!-- Steel Consumed -->
+                <div id="card-steel" class="bg-white p-5 rounded-xl shadow-lg hover:shadow-xl transition duration-300 border-t-4 border-gray-500">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm font-medium">Steel Consumed</p>
+                            <p class="text-4xl font-bold mt-2 text-gray-800"><span data-value="8370000">0</span> tonnes</p>
+                        </div>
+                        <div class="p-3 rounded-full bg-gray-200 text-gray-700">
+                            <i data-lucide="line-chart" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2">0.90 t/car average (900 kg)</p>
+                </div>
+
+                <!-- Carbon Emissions -->
+                <div id="card-emissions" class="bg-white p-5 rounded-xl shadow-lg hover:shadow-xl transition duration-300 border-t-4 border-blue-800">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm font-medium">Carbon Emissions</p>
+                            <p class="text-4xl font-bold mt-2 text-gray-800"><span data-value="120000">0</span> t CO₂</p>
+                        </div>
+                        <div class="p-3 rounded-full bg-blue-200 text-blue-800">
+                            <i data-lucide="leaf" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2">Est. FY 2024 from steel production</p>
+                </div>
+            </section>
+
+            <!-- Insight Cards (Row 2) -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                
+                <!-- Active Suppliers -->
+                <div id="card-active-suppliers" class="bg-white p-5 rounded-xl shadow-lg hover:shadow-xl transition duration-300 border border-blue-300">
+                    <p class="text-gray-500 text-sm font-medium">Active Suppliers</p>
+                    <p class="text-4xl font-bold mt-2 text-gray-800" data-value="180">0</p>
+                    <p class="text-sm text-blue-700 mt-1">180 current, 20 alternatives</p>
+                </div>
+
+                <!-- Immediate Opportunities -->
+                <div id="card-opportunities" class="bg-white p-5 rounded-xl shadow-lg hover:shadow-xl transition duration-300 border border-blue-300">
+                    <p class="text-gray-500 text-sm font-medium">Immediate Opportunities</p>
+                    <p class="text-4xl font-bold mt-2 text-gray-800" data-value="12">0</p>
+                    <p class="text-sm text-blue-700 mt-1">High-priority supplier switches available</p>
+                </div>
+
+                <!-- Potential CO₂ Savings -->
+                <div id="card-savings" class="bg-white p-5 rounded-xl shadow-lg hover:shadow-xl transition duration-300 border border-blue-300">
+                    <p class="text-gray-500 text-sm font-medium">Potential CO₂ Savings</p>
+                    <p class="text-4xl font-bold mt-2 text-gray-800"><span data-value="55000">0</span></p>
+                    <p class="text-sm text-blue-700 mt-1">tonnes from analyzed high-priority switches</p>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section>
+                <h2 class="text-xl font-semibold mb-4 text-gray-700">Quick Actions</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    
+                    <!-- Carbon Price & Emissions Cost Forecast Button -->
+                    <button onclick="handleAction('decarbonization-view')" class="w-full py-4 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-md transition duration-200 flex items-center justify-center space-x-2 text-lg">
+                        <i data-lucide="trending-up" class="w-5 h-5"></i>
+                        <span>Decarbonization Strategy</span>
+                    </button>
+                    
+                    <!-- Manage Suppliers Button -->
+                    <button onclick="handleAction('suppliers-view')" class="w-full py-4 px-6 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-xl shadow-md transition duration-200 flex items-center justify-center space-x-2 text-lg">
+                        <i data-lucide="building-2" class="w-5 h-5"></i>
+                        <span>Manage Suppliers</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Decarbonization Strategy View (Hidden initially) -->
+        <div id="decarbonization-view" class="hidden">
+            <button onclick="handleAction('dashboard-view')" class="mb-6 inline-flex items-center text-blue-600 hover:text-blue-800 font-medium">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
+                Back to Dashboard
+            </button>
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">20% Reduction Cost & Carbon Price Forecast</h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Investment Index Card -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-2xl border-l-4 border-yellow-500">
+                    <p class="text-gray-500 text-sm font-medium">Decarbonization Investment Index (Current Year)</p>
+                    <p id="decarb-index" class="text-5xl font-extrabold mt-2 text-yellow-600">--</p>
+                    <p class="text-sm text-gray-600 mt-2">
+                        <span id="index-interpretation" class="font-semibold"></span>
+                    </p>
+                </div>
+                <!-- Chart Area -->
+                <div class="lg:col-span-3 bg-white p-6 rounded-xl shadow-lg">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+            </div>
+
+            <p class="text-sm text-gray-500 mt-4 px-4">
+                *Forecast runs from the last 10 years (historical) up to 2040 (prediction). Lagged Carbon Price simulates a 1-year forward-looking risk indicator.
+            </p>
+        </div>
+
+        <!-- Manage Suppliers View (Hidden initially) -->
+        <div id="suppliers-view" class="hidden">
+            <button onclick="handleAction('dashboard-view')" class="mb-6 inline-flex items-center text-blue-600 hover:text-blue-800 font-medium">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
+                Back to Dashboard
+            </button>
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Manage Suppliers</h2>
+
+            <div class="bg-white p-4 md:p-6 rounded-xl shadow-lg">
+                <div class="overflow-x-auto supplier-table-container">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name of Supplier</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Current</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Capacity Use</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Capacity (kt)</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Steel Type</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Emissions Ratio ($ Saved / $ Spent)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="supplier-table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Table rows will be inserted here by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Custom Message Box -->
+        <div id="message-box" class="fixed bottom-4 right-4 bg-gray-900 text-white p-4 rounded-lg shadow-2xl transition-opacity duration-300 opacity-0 z-50 pointer-events-none">
+            
+        </div>
+
+    </main>
+
+    <script>
+        // --- DATA DEFINITIONS ---
+
+        // Dashboard Top Metrics
+        const dashboardMetrics = {
+            'card-cars-sold': 9300000,
+            'card-profit': 18.5, // $18.5 Billion
+            'card-steel': 9300000 * 0.9, // 9.3M cars * 0.9 tonnes/car = 8,370,000 tonnes
+            'card-emissions': 120000, // 120,000 t CO₂
+            'card-active-suppliers': 180,
+            'card-opportunities': 12,
+            'card-savings': 55000,
+        };
+
+        // Supplier Data (21 entries) - Adjusted to make Recycled Steel highly competitive (high ratio)
+        const supplierData = [
+            // RECYCLED STEEL (High Ratio, cost-effective short term)
+            { name: 'EcoMetals Recycling', loc: 'Germany', current: true, used: 85, total: 120, type: 'Recycled', ratio: 0.45, priority: 'High' },
+            { name: 'Scrappy Steel Inc.', loc: 'USA', current: false, used: 90, total: 100, type: 'Recycled', ratio: 0.42, priority: 'High' },
+            { name: 'Circular Metals EU', loc: 'Poland', current: true, used: 75, total: 90, type: 'Recycled', ratio: 0.38, priority: 'Medium' },
+            { name: 'Asia Scrap Solutions', loc: 'South Korea', current: false, used: 60, total: 80, type: 'Recycled', ratio: 0.35, priority: 'Medium' },
+            { name: 'Nordic Reclaim Ltd.', loc: 'Sweden', current: true, used: 95, total: 110, type: 'Recycled', ratio: 0.41, priority: 'High' },
+            { name: 'Iberian Green Scrap', loc: 'Spain', current: false, used: 70, total: 140, type: 'Recycled', ratio: 0.37, priority: 'Medium' },
+            
+            // GREEN STEEL (Lower short-term ratio, but crucial long-term shift)
+            { name: 'H2 Steel Pioneers', loc: 'Germany', current: false, used: 5, total: 50, type: 'Green', ratio: 0.30, priority: 'Critical' },
+            { name: 'Zero Carbon Metals', loc: 'Sweden', current: false, used: 10, total: 70, type: 'Green', ratio: 0.28, priority: 'Critical' },
+            { name: 'GreenHydro Ltd.', loc: 'Iceland', current: true, used: 30, total: 40, type: 'Green', ratio: 0.25, priority: 'High' },
+            { name: 'Hybrite Steel Group', loc: 'France', current: false, used: 15, total: 60, type: 'Green', ratio: 0.32, priority: 'Critical' },
+            { name: 'EcoForge Metals', loc: 'Norway', current: true, used: 50, total: 60, type: 'Green', ratio: 0.33, priority: 'High' },
+            
+            // NORMAL/TRADITIONAL STEEL (Lowest Ratio)
+            { name: 'Global Ironworks Corp.', loc: 'China', current: true, used: 99, total: 200, type: 'Normal', ratio: 0.15, priority: 'Low' },
+            { name: 'Euro Steel Mills', loc: 'Italy', current: true, used: 80, total: 150, type: 'Normal', ratio: 0.18, priority: 'Medium' },
+            { name: 'Midwest Alloys LLC', loc: 'USA', current: true, used: 70, total: 100, type: 'Normal', ratio: 0.20, priority: 'Medium' },
+            { name: 'Asian Metals Inc.', loc: 'India', current: true, used: 95, total: 180, type: 'Normal', ratio: 0.12, priority: 'Low' },
+            { name: 'Brazil Ferro Co.', loc: 'Brazil', current: true, used: 65, total: 130, type: 'Normal', ratio: 0.19, priority: 'Low' },
+            { name: 'African Mining Group', loc: 'South Africa', current: true, used: 90, total: 100, type: 'Normal', ratio: 0.17, priority: 'Medium' },
+            { name: 'Eastern Bloc Steel', loc: 'Romania', current: true, used: 88, total: 95, type: 'Normal', ratio: 0.16, priority: 'Low' },
+            { name: 'Canadian Ore Supply', loc: 'Canada', current: true, used: 75, total: 150, type: 'Normal', ratio: 0.21, priority: 'Medium' },
+            { name: 'Pacific Steelworks', loc: 'Japan', current: true, used: 92, total: 115, type: 'Normal', ratio: 0.14, priority: 'Low' },
+            { name: 'Desert Metals Corp', loc: 'UAE', current: true, used: 80, total: 120, type: 'Normal', ratio: 0.13, priority: 'Low' }
+        ];
+
+
+        // --- UTILITY FUNCTIONS ---
+
+        // Format numbers with commas
+        const formatNumber = (num) => new Intl.NumberFormat().format(num);
+
+        // Custom message box function (replaces alert())
+        function showMessage(message, styleClass = 'bg-gray-900') {
+            const msgBox = document.getElementById('message-box');
+            msgBox.textContent = message;
+            msgBox.className = `fixed bottom-4 right-4 text-white p-4 rounded-lg shadow-2xl transition-opacity duration-300 opacity-100 z-50 pointer-events-auto ${styleClass}`;
+            
+            // Hide the box after 3 seconds
+            setTimeout(() => {
+                msgBox.classList.remove('opacity-100');
+                msgBox.classList.add('opacity-0');
+                // Disable pointer events after transition completes
+                setTimeout(() => {
+                    msgBox.classList.remove('pointer-events-auto');
+                    msgBox.classList.add('pointer-events-none');
+                }, 300);
+            }, 3000);
+        }
+
+        // --- DASHBOARD LOGIC ---
+
+        // Function to update the data in the top metric cards
+        function updateDashboard(data) {
+            // Update Row 1 Metrics
+            document.querySelector('#card-cars-sold [data-value]').textContent = formatNumber(data['card-cars-sold']);
+            document.querySelector('#card-profit [data-value]').textContent = data['card-profit'].toFixed(1);
+            document.querySelector('#card-steel [data-value]').textContent = formatNumber(data['card-steel']);
+            document.querySelector('#card-emissions [data-value]').textContent = formatNumber(data['card-emissions']);
+
+            // Update Row 2 Insights
+            document.querySelector('#card-active-suppliers [data-value]').textContent = data['card-active-suppliers'];
+            document.querySelector('#card-opportunities [data-value]').textContent = data['card-opportunities'];
+            document.querySelector('#card-savings [data-value]').textContent = formatNumber(data['card-savings']);
+        }
+
+        // --- SUPPLIER MANAGEMENT LOGIC ---
+
+        // Function to generate and render the suppliers table
+        function renderSupplierTable(data) {
+            const tbody = document.getElementById('supplier-table-body');
+            tbody.innerHTML = ''; // Clear existing rows
+
+            data.forEach(supplier => {
+                const isCurrent = supplier.current ? '<i data-lucide="check-circle" class="w-5 h-5 text-blue-600 mx-auto"></i>' : '<i data-lucide="x-circle" class="w-5 h-5 text-gray-400 mx-auto"></i>';
+                const capacityColor = supplier.used / supplier.total > 0.85 ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800';
+                
+                // Color scaling logic for Emissions Ratio (Darker blue = Better/Higher ratio)
+                let ratioClass = '';
+                if (supplier.ratio >= 0.40) ratioClass = 'bg-blue-800 text-white font-bold';
+                else if (supplier.ratio >= 0.30) ratioClass = 'bg-blue-600 text-white';
+                else if (supplier.ratio >= 0.20) ratioClass = 'bg-blue-400 text-gray-800';
+                else ratioClass = 'bg-blue-100 text-gray-700';
+
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${supplier.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${supplier.loc}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center">${isCurrent}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium ${capacityColor}">
+                            ${supplier.used}%
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatNumber(supplier.total)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${supplier.type}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-right">
+                        <span class="inline-block w-full py-1 px-3 rounded-full text-xs ${ratioClass}">
+                            ${supplier.ratio.toFixed(2)}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            // Re-initialize Lucide icons after adding new HTML
+            lucide.createIcons();
+        }
+
+        // --- DECARBONIZATION STRATEGY LOGIC ---
+
+        let forecastChart = null; // Global variable for the Chart.js instance
+
+        function generateChartData() {
+            const startYear = 2015;
+            const endYear = 2040;
+            const years = [];
+            const carbonPrices = []; // Carbon Credit Price (Lagged)
+            const reductionCosts = []; // VW Reduction Cost (per t CO2)
+
+            // Initial simulated values (USD/t CO2)
+            let currentCarbonPrice = 40;
+            let currentReductionCost = 60;
+
+            for (let year = startYear; year <= endYear; year++) {
+                years.push(year);
+
+                // 1. Update Carbon Credit Price (Highly volatile, non-linear trend)
+                // Trend factor: small random changes with a slight positive drift
+                const volatility = (Math.random() - 0.5) * 6; // Fluctuation range -3 to +3
+                const drift = (year - startYear) / 50; // Slight upward trend over time
+                currentCarbonPrice = Math.max(20, currentCarbonPrice + volatility + drift); // Min price of 20
+
+                // 2. Update Reduction Cost (Start high, generally decrease due to green steel scaling, with fluctuations)
+                // General downward trend factor
+                const scaleBenefit = (startYear - year) * 1.5;
+                const costFluctuation = (Math.random() - 0.5) * 8; // Cost fluctuations due to project delays, etc.
+                currentReductionCost = Math.max(currentReductionCost + scaleBenefit + costFluctuation, 45); // Min cost of 45
+
+                // Enforce Logic Constraint: Reduction Cost must be >= Carbon Price (otherwise, we'd just buy credits)
+                currentReductionCost = Math.max(currentReductionCost, currentCarbonPrice + 5); 
+
+                // Add data, ensuring price is lagged by 1 year (or 5$ minimum difference)
+                if (year > startYear) {
+                    carbonPrices.push(currentCarbonPrice); 
+                } else {
+                    // For the very first year (2015), use the initial price as the "lagged" price starts later
+                    carbonPrices.push(currentCarbonPrice); 
+                }
+                
+                reductionCosts.push(currentReductionCost);
+            }
+
+            // We use a 1-year lag for the Carbon Price in the analysis, so for 2024, the "lagged" price is the 2025 forecast price.
+            // Since the arrays are generated sequentially, the 2025 value is at index (2025 - startYear).
+            const currentYearIndex = years.indexOf(new Date().getFullYear());
+            const reductionCost2024 = reductionCosts[currentYearIndex];
+            const laggedPrice2024 = carbonPrices[currentYearIndex + 1] || carbonPrices[carbonPrices.length - 1]; // Use 2025 price or last forecast
+
+            return { years, reductionCosts, carbonPrices, reductionCost2024, laggedPrice2024 };
+        }
+
+        // Function to calculate and update the Decarbonization Investment Index
+        function updateInvestmentIndex(laggedPrice, reductionCost) {
+            const indexValue = (laggedPrice / reductionCost) * 10;
+            const formattedIndex = indexValue.toFixed(2);
+            const indexElement = document.getElementById('decarb-index');
+            const interpretationElement = document.getElementById('index-interpretation');
+
+            indexElement.textContent = formattedIndex;
+
+            // Interpretation Logic (High index = High risk of waiting, better to invest now)
+            if (indexValue >= 8.5) {
+                interpretationElement.textContent = 'High Investment Urgency: Future risk (price) is nearly equal to current investment cost. Act now.';
+                indexElement.classList.remove('text-yellow-600', 'text-red-600');
+                indexElement.classList.add('text-green-600');
+            } else if (indexValue >= 6.0) {
+                interpretationElement.textContent = 'Moderate Urgency: A solid gap exists, but future prices still incentivize early investment.';
+                indexElement.classList.remove('text-green-600', 'text-red-600');
+                indexElement.classList.add('text-yellow-600');
+            } else {
+                interpretationElement.textContent = 'Low Urgency: Current investment cost significantly outweighs future market risk. Monitor or find cheaper alternatives.';
+                indexElement.classList.remove('text-green-600', 'text-yellow-600');
+                indexElement.classList.add('text-red-600');
+            }
+
+            return formattedIndex;
+        }
+
+        // Function to initialize the Chart.js chart
+        function initChart(chartData) {
+            if (forecastChart) {
+                forecastChart.destroy(); // Destroy previous instance if it exists
+            }
+
+            const ctx = document.getElementById('forecastChart').getContext('2d');
+            
+            // Highlight the current year (2024)
+            const currentYear = new Date().getFullYear();
+            const currentYearIndex = chartData.years.indexOf(currentYear);
+            const dataPoints = chartData.years.map((year, index) => ({
+                x: year,
+                y: chartData.reductionCosts[index]
+            }));
+
+            // Custom Plugin to highlight the current year point
+            const highlightPoint = {
+                id: 'highlightPoint',
+                afterDraw: (chart) => {
+                    const ctx = chart.ctx;
+                    const meta = chart.getDatasetMeta(0); // Get meta for the first dataset (Reduction Cost)
+                    
+                    if (meta.data[currentYearIndex]) {
+                        const point = meta.data[currentYearIndex];
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(point.x, point.y, 8, 0, 2 * Math.PI); // Draw a large circle
+                        ctx.fillStyle = 'rgba(29, 78, 216, 0.8)'; // Blue color
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+            };
+
+            forecastChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: chartData.years,
+                    datasets: [
+                        {
+                            label: '20% Reduction Cost (USD/t CO₂)',
+                            data: chartData.reductionCosts,
+                            borderColor: '#1d4ed8', // Blue
+                            backgroundColor: 'rgba(29, 78, 216, 0.1)',
+                            fill: false,
+                            yAxisID: 'y1',
+                            tension: 0.3,
+                        },
+                        {
+                            label: 'Carbon Credit Price (Lagged) (USD/t CO₂)',
+                            data: chartData.carbonPrices,
+                            borderColor: '#93c5fd', // Light Blue
+                            backgroundColor: 'rgba(147, 197, 253, 0.1)',
+                            fill: false,
+                            yAxisID: 'y1',
+                            tension: 0.3,
+                            borderDash: [5, 5] // Dashed line for price/risk
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Reduction Cost vs. Carbon Market Risk Forecast (2015-2040)',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += `$${context.parsed.y.toFixed(2)}`;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Year'
+                            },
+                            ticks: {
+                                maxTicksLimit: 15
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Cost per t CO₂ (USD)'
+                            },
+                            min: 0,
+                        }
+                    }
+                },
+                plugins: [highlightPoint]
+            });
+        }
+
+
+        // --- VIEW NAVIGATION ---
+
+        // Controls switching between dashboard, suppliers, and forecast views
+        function handleAction(viewId) {
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('suppliers-view').classList.add('hidden');
+            document.getElementById('decarbonization-view').classList.add('hidden');
+
+            const targetView = document.getElementById(viewId);
+            if (targetView) {
+                targetView.classList.remove('hidden');
+            } else {
+                showMessage(`View not found: ${viewId}`, 'bg-red-500');
+                document.getElementById('dashboard-view').classList.remove('hidden');
+                return;
+            }
+
+            // Specific initialization for each view
+            if (viewId === 'suppliers-view') {
+                renderSupplierTable(supplierData);
+            } else if (viewId === 'decarbonization-view') {
+                const chartData = generateChartData();
+                initChart(chartData);
+                updateInvestmentIndex(chartData.laggedPrice2024, chartData.reductionCost2024);
+            }
+            
+            // Re-initialize icons for new view content
+            lucide.createIcons(); 
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            // 1. Initial Icon Render
+            lucide.createIcons();
+
+            // 2. Populate Top Metrics
+            updateDashboard(dashboardMetrics);
+
+            // 3. Ensure all non-dashboard views are hidden on load
+            document.getElementById('suppliers-view').classList.add('hidden');
+            document.getElementById('decarbonization-view').classList.add('hidden');
+        };
+
+    </script>
+</body>
+</html>
